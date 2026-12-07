@@ -1,0 +1,460 @@
+import turtle
+t = turtle.Turtle()
+g = turtle.Turtle()
+d = turtle.Turtle()
+s = turtle.Turtle()
+l = turtle.Turtle()
+w = turtle.Turtle()
+inv = turtle.Turtle()
+screen = turtle.Screen()
+m = turtle.Turtle()
+ct = turtle.Turtle()
+m.hideturtle()
+s.hideturtle()
+d.hideturtle()
+t.hideturtle()
+g.hideturtle()
+l.hideturtle()
+w.hideturtle()
+inv.hideturtle()
+ct.hideturtle()
+ct.penup()
+m.penup()
+inv.penup()
+t.penup()
+d.penup()
+g.penup()
+s.penup()
+l.penup()
+w.penup()
+turtle.tracer(3)
+direction = ""
+m.shape("square")
+m.shapesize(2)
+m.color("Purple")
+m.goto(-10, 40)
+t.goto(-10, 40)
+t.shape("square")
+t.shapesize(2)
+t.showturtle()
+not_blocked = "True"
+List = []
+Grass = []
+Dirt = []
+Stone = []
+Wood = []
+Leaf = []
+Ctable = []
+Tool = "Empty"
+Standing = "No"
+Mining_Goal = 0
+Block_blocked = "False"
+x = 0
+y = 0
+Is_holding = False
+inv.goto(-900, 500)
+def holding():
+    screen.ontimer(holding, 35)
+    global Mining_Goal, x , y, Is_holding
+    if Is_holding == True:
+        if Mining_Goal > 0:
+            Mining_Goal -= 35
+        if Mining_Goal <= 0:
+            break_block(x, y)
+            x, y = 0, 0
+            Mining_Goal = 0
+            Is_holding = False
+def release(event):
+    global Mining_Goal, Is_holding
+    Is_holding = False
+    Mining_Goal = 0
+def break_block(xcor, ycor):
+    for block, bx, by in List:
+        if bx - 20 < x < bx + 20 and by - 20 < y < by + 20:
+            if block in Ctable:
+                ct.clearstamp(block)
+                Ctable.remove(block)
+            elif by == 0:
+                g.clearstamp(block)
+                Grass.append(1)
+            elif by == -40:
+                d.clearstamp(block)
+                Dirt.append(1)
+            elif by == -80 or by < -80:
+                s.clearstamp(block)
+                Stone.append(1)
+            elif by > 0 and by < 140:
+                w.clearstamp(block)
+                Wood.append(1)
+            elif by >= 140:
+                l.clearstamp(block)
+                Leaf.append(1)
+            List.remove((block, bx, by))
+            update_inventory()
+            m.clear()
+            mark_open_sky()
+            break
+def breaking_block(xcor, ycor):
+    global Mining_Goal, x, y, Is_holding, not_blocked
+    if xcor < t.xcor() - 80 or xcor > t.xcor() + 80:
+        return
+    if ycor < t.ycor() - 120 or ycor > t.ycor() + 120:
+        return
+    x = xcor
+    y = ycor
+    Is_holding = True
+    if ycor < 20 and ycor > -20:
+        if Tool == "Wood":
+            Mining_Goal = 700
+        elif Tool == "Stone":
+            Mining_Goal = 500
+        elif Tool == "Gold":
+            Mining_Goal = 300
+        elif Tool == "Iron":
+            Mining_Goal = 200
+        elif Tool == "La_Peace":
+            Mining_Goal = 100
+        elif Tool == "Diamond":
+            Mining_Goal = 50
+        else:
+            Mining_Goal = 1000
+    elif ycor > -60 and ycor < -20:
+        if Tool == "Wood":
+            Mining_Goal = 1000
+        elif Tool == "Stone":
+            Mining_Goal = 700
+        elif Tool == "Gold":
+            Mining_Goal = 500
+        elif Tool == "Iron":
+            Mining_Goal = 300
+        elif Tool == "La_Peace":
+            Mining_Goal = 200
+        elif Tool == "Diamond":
+            Mining_Goal = 100
+        else:
+            Mining_Goal = 1500
+    elif ycor < -60:
+        if Tool == "Wood":
+            Mining_Goal = 2500
+        elif Tool == "Stone":
+            Mining_Goal = 1500
+        elif Tool == "Gold":
+            Mining_Goal = 1000
+        elif Tool == "Iron":
+            Mining_Goal = 700
+        elif Tool == "La_Peace":
+            Mining_Goal = 500
+        elif Tool == "Diamond":
+            Mining_Goal = 300
+        else:
+            Mining_Goal = 5000
+    elif ycor > 20 and ycor < 140:
+        if Tool == "Wood":
+            Mining_Goal = 700
+        elif Tool == "Stone":
+            Mining_Goal = 500
+        elif Tool == "Gold":
+            Mining_Goal = 300
+        elif Tool == "Iron":
+            Mining_Goal = 200
+        elif Tool == "La_Peace":
+            Mining_Goal = 100
+        elif Tool == "Diamond":
+            Mining_Goal = 50
+        else:
+            Mining_Goal = 1000
+    elif ycor > 140 and ycor < 260:
+        if Tool == "Wood":
+            Mining_Goal = 250
+        elif Tool == "Stone":
+            Mining_Goal = 100
+        elif Tool == "Gold":
+            Mining_Goal = 70
+        elif Tool == "Iron":
+            Mining_Goal = 50
+        elif Tool == "La_Peace":
+            Mining_Goal = 25
+        elif Tool == "Diamond":
+            Mining_Goal = 10
+        else:
+            Mining_Goal = 500
+def equip_wood():
+    global Tool
+    Tool = "Wood"
+def equip_stone():
+    global Tool
+    Tool = "Stone"
+def equip_gold():
+    global Tool
+    Tool = "Gold"
+def equip_iron():
+    global Tool
+    Tool = "Iron"
+def equip_La_Peace():
+    global Tool
+    Tool = "La_Peace"
+def equip_diamond():
+    global Tool
+    Tool = "Diamond"
+def press_left():
+    global direction
+    direction = "left"
+def press_right():
+    global direction
+    direction = "right"
+def walking():
+    screen.ontimer(walking, 35)
+    global Standing, direction, x, y, Block_blocked
+    Standing = "No"
+    if direction == "left":
+        Block_blocked = "False"
+        for block, bx, by in List:
+            if bx - 20 < t.xcor() - 40 < bx + 20 and by - 20 < t.ycor() < by + 20:
+                screen.update()
+                Block_blocked = "True"
+    elif direction == "right":
+        Block_blocked = "False"
+        for block, bx, by in List:
+            if bx - 20 < t.xcor() + 40 < bx + 20 and by - 20 < t.ycor() < by + 20:
+                screen.update()
+                Block_blocked = "True"
+    if Block_blocked == "False":
+        if direction == "left":
+            t.setheading(180)
+            t.forward(40)
+            direction = ""
+            screen.update()
+        elif direction == "right":
+            t.setheading(0)
+            t.forward(40)
+            direction = ""
+            screen.update()
+    if Block_blocked == "True":
+        global not_blocked
+        not_blocked = "True"
+        if direction == "left":
+            for block, bx, by in List:
+                if bx - 20 < t.xcor() - 40 < bx + 20 and by - 20 < t.ycor() + 40 < by + 20:
+                    not_blocked = "False"
+                    screen.update()
+            if not_blocked == "True":
+                t.sety(t.ycor() + 40)
+                t.setx(t.xcor() - 40)
+                direction = ""
+                screen.update()
+            not_blocked = "True"
+        elif direction == "right":
+            for block, bx, by in List:
+                if bx - 20 < t.xcor() + 40 < bx + 20 and by - 20 < t.ycor() + 40 < by + 20:
+                    not_blocked = "False"
+                    screen.update()
+            if not_blocked == "True":
+                t.sety(t.ycor() + 40)
+                t.setx(t.xcor() + 40)
+                direction = ""
+                screen.update()
+    for block, bx, by in List:
+        if bx - 20 < t.xcor() < bx + 20 and by - 20 < t.ycor() - 40 < by + 20:
+            Standing = "Yes"
+    if Standing == "No":
+        t.sety(t.ycor() - 40)
+        screen.update()
+def mark_open_sky():
+    for block, bx, by in List:
+        open_sky = "Yes"
+        for block2, ox, oy in List:
+            if ox - 20 < bx < ox + 20 and oy - 20 < by + 40 < oy + 20:
+                open_sky = "No"
+        if open_sky == "Yes":
+            m.goto(bx, by)
+            m.stamp()
+
+def Crafting_table():
+    if len(Ctable) > 0:
+        return
+    ct.shape("square")
+    ct.shapesize(2)
+    ct.fillcolor("Brown")
+    ct.goto(t.xcor() + 40, t.ycor())
+    Crafting_table = ct.stamp()
+    List.append((Crafting_table, ct.xcor(), ct.ycor()))
+    Ctable.append(Crafting_table)
+    return Crafting_table
+
+def grass_block():
+    g.fillcolor("green")
+    g.shape("square")
+    g.shapesize(2)
+    grass = g.stamp()
+    List.append((grass, g.xcor(), g.ycor()))
+    return grass
+
+def dirt_block():
+    d.shape("square")
+    d.shapesize(2)
+    d.fillcolor("saddlebrown")
+    dirt = d.stamp()
+    List.append((dirt, d.xcor(), d.ycor()))
+    return dirt
+
+def stone_block():
+    s.shape("square")
+    s.shapesize(2)
+    s.fillcolor("gray")
+    stone = s.stamp()
+    List.append((stone, s.xcor(), s.ycor()))
+    return stone
+
+def leave_block():
+    l.shape("square")
+    l.shapesize(2)
+    l.fillcolor("darkgreen")
+    log = l.stamp()
+    List.append((log, l.xcor(), l.ycor()))
+    return log
+
+def wood_block():
+    w.shape("square")
+    w.shapesize(2)
+    w.fillcolor("saddlebrown")
+    wood = w.stamp()
+    List.append((wood, w.xcor(), w.ycor()))
+    return wood
+
+def Tree(tree_x):
+    w.goto(tree_x, 40)
+    wood_block()
+    w.setheading(90)
+    w.forward(40)
+    wood_block()
+    w.forward(40)
+    wood_block()
+    l.goto(tree_x + 40, 160)
+    leave_block()
+    l.goto(tree_x, 160)
+    leave_block()
+    l.goto(tree_x - 40, 160)
+    leave_block()
+    l.goto(tree_x + 40, 200)
+    leave_block()
+    l.goto(tree_x, 200)
+    leave_block()
+    l.goto(tree_x - 40, 200)
+    leave_block()
+    l.goto(tree_x, 240)
+    leave_block()
+def update_inventory():
+    inv.clear()
+    inv.goto(-670,350)
+    inv.write("Grass:" + str(len(Grass)) +  "Dirt:" + str(len(Dirt)) +  "Stone:" + str(len(Stone)) +  "Wood:" + str(len(Wood)) +  "Leaf:" + str(len(Leaf)) , font = ("Arial", 16, "normal"))
+g.goto(-1130, 0)
+for i in range(57):
+    g.penup()
+    grass_block()
+    g.forward(40)
+d.goto(-1130, -40)
+for i in range(57):
+    d.penup()
+    dirt_block()
+    d.forward(40)
+s.goto(-1130, -80)
+for i in range(57):
+    s.setheading(0)
+    s.penup()
+    stone_block()
+    s.forward(40)
+s.goto(-1130, -80)
+s.setheading(270)
+s.forward(40)
+for i in range(57):
+    s.setheading(0)
+    s.penup()
+    stone_block()
+    s.forward(40)
+s.goto(-1130, -80)
+s.setheading(270)
+s.forward(80)
+for i in range(57):
+    s.setheading(0)
+    s.penup()
+    stone_block()
+    s.forward(40)
+s.goto(-1130, -80)
+s.setheading(270)
+s.forward(120)
+for i in range(57):
+    s.setheading(0)
+    s.penup()
+    stone_block()
+    s.forward(40)
+s.goto(-1130, -80)
+s.setheading(270)
+s.forward(160)
+for i in range(57):
+    s.setheading(0)
+    s.penup()
+    stone_block()
+    s.forward(40)
+s.goto(-1130, -80)
+s.setheading(270)
+s.forward(200)
+for i in range(57):
+    s.setheading(0)
+    s.penup()
+    stone_block()
+    s.forward(40)
+s.goto(-1130, -80)
+s.setheading(270)
+s.forward(240)
+for i in range(57):
+    s.setheading(0)
+    s.penup()
+    stone_block()
+    s.forward(40)
+s.goto(-1130, -80)
+s.setheading(270)
+s.forward(280)
+for i in range(57):
+    s.setheading(0)
+    s.penup()
+    stone_block()
+    s.forward(40)
+s.goto(-1130, -80)
+s.setheading(270)
+s.forward(320)
+for i in range(57):
+    s.setheading(0)
+    s.penup()
+    stone_block()
+    s.forward(40)
+s.goto(-1130, -80)
+s.setheading(270)
+s.forward(360)
+for i in range(57):
+    s.setheading(0)
+    s.penup()
+    stone_block()
+    s.forward(40)
+s.setheading(270)
+s.forward(400)
+walking()
+holding()
+update_inventory()
+Tree(-690)
+Tree(470)
+Tree(-450)
+Tree(750)
+mark_open_sky()
+screen.onclick(breaking_block, 1)
+screen.getcanvas().bind("<ButtonRelease-1>" ,release)
+screen.onkeypress(Crafting_table, "c")
+screen.onkeypress(press_left, "a")
+screen.onkeypress(press_right, "d")
+screen.onkeypress(equip_wood, "1")
+screen.onkeypress(equip_stone, "2")
+screen.onkeypress(equip_gold, "3")
+screen.onkeypress(equip_iron, "4")
+screen.onkeypress(equip_La_Peace, "5")
+screen.onkeypress(equip_diamond, "6")
+screen.listen()
+turtle.mainloop()
